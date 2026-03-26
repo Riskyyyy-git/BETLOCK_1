@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>GrowGem - Premium Gaming Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { 
+            -webkit-tap-highlight-color: transparent; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            background: #0a0a0f; 
+            color: #e2e8f0; 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh; 
+        }
+        
+        .glass-panel { 
+            background: rgba(15, 15, 26, 0.95); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.06); 
+        }
+        
+        .game-card { 
+            background: linear-gradient(145deg, #1a1a2e, #13131f); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            transition: all 0.3s ease; 
+            overflow: hidden; 
+            flex-shrink: 0; 
+            width: 140px; 
+            cursor: pointer; 
+            position: relative;
+        }
+        
+        .game-card:hover { 
+            transform: translateY(-4px); 
+            border-color: #f59e0b; 
+        }
+        
+        .game-card-image { 
+            width: 100%; 
+            aspect-ratio: 1; 
+            object-fit: cover; 
+        }
+        
+        .horizontal-scroll { 
+            display: flex; 
+            overflow-x: auto; 
+            gap: 12px; 
+            padding-bottom: 8px; 
+            scrollbar-width: thin;
+        }
+        
+        .horizontal-scroll::-webkit-scrollbar { height: 4px; }
+        .horizontal-scroll::-webkit-scrollbar-track { background: #1a1a2e; border-radius: 10px; }
+        .horizontal-scroll::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 10px; }
+        
+        /* Profile Avatar */
+        .profile-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 2px solid #f59e0b;
+        }
+        
+        .profile-avatar:hover { transform: scale(1.05); border-color: #fbbf24; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Category Tabs */
+        .category-tab {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            background: #1a1a2e;
+            border-radius: 40px;
+            padding: 4px;
+            border: 1px solid rgba(245,158,11,0.2);
+        }
+        
+        .category-tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            background: transparent;
+            border: none;
+            color: #7a7499;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 32px;
+            transition: all 0.2s;
+        }
+        
+        .category-tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #0a0a0f;
+        }
+        
+        .game-category { display: none; }
+        .game-category.active { display: block; }
+        
+        /* Chat Styles */
+        .chat-message { 
+            background: rgba(26,26,46,0.8); 
+            border-left: 3px solid #f59e0b; 
+            padding: 12px 14px; 
+            margin-bottom: 10px; 
+            border-radius: 12px; 
+            animation: fadeInUp 0.3s ease-out;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chat-message:hover {
+            background: rgba(245,158,11,0.1);
+            transform: translateX(4px);
+        }
+        
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .chat-content {
+            flex: 1;
+        }
+        
+        .chat-username {
+            font-weight: bold;
+            font-size: 13px;
+            color: #fbbf24;
+        }
+        
+        .chat-message-text {
+            font-size: 12px;
+            color: #e2e8f0;
+            margin-top: 4px;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Banner with Overlay Text */
+        .hero-banner {
+            position: relative;
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        
+        .hero-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .banner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .banner-username {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(245,158,11,0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        /* Online Players Grid */
+        .online-players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+            gap: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 8px;
+            background: #1a1a2e;
+            border-radius: 12px;
+        }
+        
+        .online-player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            background: #2a2734;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .online-player:hover {
+            background: #f59e0b20;
+            transform: scale(1.05);
+        }
+        
+        .online-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .online-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .online-name {
+            font-size: 9px;
+            color: #9ca3af;
+            text-align: center;
+            max-width: 45px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-card {
+            background: #2a2734;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(245,158,11,0.2);
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: #9ca3af;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        
+        .stat-value.positive { color: #22c55e; }
+        .stat-value.negative { color: #ef4444; }
+        
+        .toast { 
+            animation: slideIn 0.3s ease-out; 
+            position: fixed; 
+            top: 80px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 100; 
+            background: #2a2734; 
+            padding: 12px 24px; 
+            border-radius: 40px; 
+            font-size: 13px; 
+            font-weight: 600; 
+            border: 1px solid #f59e0b;
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+        }
+        
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); } 
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-bet { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-bet:active { transform: scale(0.98); }
+        
+        /* Roulette Styles */
+        .roulette-container {
+            background: #1e1b2a;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #f59e0b;
+        }
+        
+        .roulette-wheel-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto 20px;
+        }
+        
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ef4444 0deg 19.28deg,   /* 0-19 = MERAH */
+                #1a1a2e 19.28deg 38.56deg, /* 20-38 = HITAM */
+                #ef4444 38.56deg 57.84deg,
+                #1a1a2e 57.84deg 77.12deg,
+                #ef4444 77.12deg 96.4deg,
+                #1a1a2e 96.4deg 115.68deg,
+                #ef4444 115.68deg 134.96deg,
+                #1a1a2e 134.96deg 154.24deg,
+                #ef4444 154.24deg 173.52deg,
+                #1a1a2e 173.52deg 192.8deg,
+                #ef4444 192.8deg 212.08deg,
+                #1a1a2e 212.08deg 231.36deg,
+                #ef4444 231.36deg 250.64deg,
+                #1a1a2e 250.64deg 269.92deg,
+                #ef4444 269.92deg 289.2deg,
+                #1a1a2e 289.2deg 308.48deg,
+                #ef4444 308.48deg 327.76deg,
+                #1a1a2e 327.76deg 347.04deg,
+                #16a34a 347.04deg 360deg   /* 37-38 = HIJAU 0 */
+            );
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            box-shadow: 0 0 20px rgba(245,158,11,0.3);
+        }
+        
+        .roulette-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #fbbf24;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+            z-index: 10;
+        }
+        
+        .roulette-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            border: 2px solid #f59e0b;
+            z-index: 5;
+        }
+        
+        .roulette-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .roulette-bet-btn {
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .roulette-bet-btn.red { background: linear-gradient(135deg, #dc2626, #ef4444); color: white; border: 1px solid #ef4444; }
+        .roulette-bet-btn.black { background: linear-gradient(135deg, #1f2937, #111827); color: white; border: 1px solid #4b5563; }
+        .roulette-bet-btn.green { background: linear-gradient(135deg, #15803d, #16a34a); color: white; border: 1px solid #22c55e; }
+        .roulette-bet-btn.active { transform: scale(1.02); box-shadow: 0 0 15px rgba(245,158,11,0.5); border-color: #fbbf24; }
+        .roulette-bet-btn.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        
+        .roulette-result {
+            text-align: center;
+            padding: 16px;
+            background: #2a2734;
+            border-radius: 16px;
+            margin-top: 16px;
+        }
+        
+        .result-number {
+            font-size: 48px;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        
+        .result-number.red { color: #ef4444; }
+        .result-number.black { color: #9ca3af; }
+        .result-number.green { color: #22c55e; }
+        
+        /* Mines Game */
+        .mines-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 8px; 
+            background: #1e1b2a;
+            padding: 16px;
+            border-radius: 16px;
+        }
+        
+        .mines-cell { 
+            aspect-ratio: 1; 
+            background: #2a2734; 
+            border: 1px solid #f59e0b; 
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            transition: all 0.15s; 
+        }
+        
+        .mines-cell.revealed { background: linear-gradient(135deg, #0f3460, #1a4a7a); }
+        .mines-cell.bomb { background: linear-gradient(135deg, #3f0f0f, #6b1a1a); }
+        
+        .mines-controls {
+            transition: all 0.3s;
+        }
+        
+        .mines-controls.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        /* Other Game Styles */
+        .tower-game-container {
+            display: flex; gap: 12px; margin: 20px 0; flex-direction: row-reverse;
+            background: #1e1b2a; border-radius: 16px; padding: 20px; border: 1px solid #f59e0b;
+        }
+        
+        .multiplier-side { width: 70px; display: flex; flex-direction: column-reverse; gap: 6px; }
+        .multiplier-side-item {
+            background: #2a2734; border: 1px solid #f59e0b; border-radius: 8px;
+            padding: 8px 4px; text-align: center; font-weight: 600; font-size: 13px;
+            color: #fbbf24; height: 42px; display: flex; align-items: center; justify-content: center;
+        }
+        .multiplier-side-item.current { background: #f59e0b; color: #0a0a0f; }
+        .towers-wrapper { flex: 1; display: flex; flex-direction: column-reverse; gap: 6px; }
+        .tower-row { display: flex; gap: 6px; height: 42px; }
+        .tower-cell { flex: 1; background: #2a2734; border: 1px solid #f59e0b; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .difficulty-selector { display: flex; gap: 8px; margin-top: 12px; }
+        .difficulty-btn { flex: 1; padding: 10px; background: #2a2734; border: 1px solid #f59e0b; border-radius: 8px; color: #7a7499; font-weight: 600; cursor: pointer; font-size: 12px; }
+        .difficulty-btn.active { background: #f59e0b; color: #0a0a0f; }
+        
+        .dice-slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #2a2734; outline: none; }
+        .dice-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #f59e0b; cursor: pointer; }
+        
+        .reme-wheel { width: 180px; height: 180px; margin: 0 auto; background: url('https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/4afaa06c-005b-4d37-85a7-44b9b76c2039.webp') no-repeat center/contain; }
+        .reme-wheel.spinning { animation: spinWheel 3s ease-in-out; }
+        @keyframes spinWheel { 0% { transform: rotate(0deg); } 100% { transform: rotate(1440deg); } }
+        
+        .dirt-container { background: #1e1b2a; border-radius: 20px; padding: 20px; text-align: center; border: 1px solid #f59e0b; }
+        .dirt-box { position: relative; width: 100%; max-width: 200px; margin: 0 auto; cursor: pointer; }
+        .dirt-image { width: 100%; border-radius: 16px; }
+        
+        .fishing-container { background: linear-gradient(145deg, #1a2a3a, #0f1a2a); border-radius: 24px; padding: 20px; text-align: center; border: 1px solid rgba(245,158,11,0.3); }
+        .fishing-rod { width: 100%; max-width: 280px; margin: 0 auto; cursor: pointer; }
+        
+        .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #1e1b2a; padding: 16px; border-radius: 20px; margin-bottom: 20px; }
+        .ttt-cell { aspect-ratio: 1; background: #2a2734; border: 2px solid #f59e0b; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold; cursor: pointer; }
+        .ttt-cell.player-x { color: #22c55e; }
+        .ttt-cell.bot-o { color: #ef4444; }
+        
+        .live-bet-item { background: rgba(26,26,46,0.8); border-left: 3px solid #f59e0b; padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        .live-bet-item:hover { background: rgba(245,158,11,0.1); transform: translateX(4px); }
+        
+        .logo-img { height: 36px; width: auto; object-fit: contain; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(12px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: linear-gradient(145deg, #1a1a2e, #13131f); border-radius: 24px; padding: 24px; width: 90%; max-width: 450px; border: 1px solid rgba(245,158,11,0.3); max-height: 85vh; overflow-y: auto; }
+        .modal-input { width: 100%; background: #2a2734; border: 1px solid rgba(245,158,11,0.3); border-radius: 12px; padding: 12px 16px; color: white; font-size: 14px; margin-bottom: 12px; }
+        .modal-button { background: linear-gradient(135deg, #f59e0b, #fbbf24); border-radius: 40px; padding: 12px; font-weight: 600; width: 100%; cursor: pointer; margin-top: 8px; }
+        .modal-button-secondary { background: transparent; border: 1px solid #f59e0b; color: #fbbf24; }
+        
+        .seed-box { background: #0a0a0f; border: 1px solid #f59e0b; border-radius: 12px; padding: 10px; font-family: monospace; font-size: 10px; }
+        button:active { transform: scale(0.97); }
+        .container-mobile { padding: 0 12px; }
+        
+        .profile-avatar-large { width: 100px; height: 100px; border-radius: 20px; background: linear-gradient(135deg, #f59e0b, #fbbf24); margin: 0 auto; overflow: hidden; cursor: pointer; border: 3px solid #f59e0b; position: relative; }
+        .profile-avatar-large:hover { transform: scale(1.05); border-color: #fbbf24; }
+        .avatar-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; text-align: center; font-size: 10px; padding: 4px; opacity: 0; transition: opacity 0.3s; }
+        .profile-avatar-large:hover .avatar-overlay { opacity: 1; }
+        
+        .coming-soon-badge { background: rgba(245,158,11,0.2); border: 1px dashed #f59e0b; border-radius: 12px; padding: 20px; text-align: center; }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            z-index: 40;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 8px 12px;
+            border-radius: 40px;
+            flex: 1;
+        }
+        
+        .nav-item span { font-size: 10px; font-weight: 500; }
+        .nav-item.active { color: #f59e0b; }
+        .nav-item:not(.active) { color: #6b7280; }
+        .nav-center { transform: translateY(-8px); }
+        .nav-center .nav-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #f59e0b, #fbbf24); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; box-shadow: 0 4px 15px rgba(245,158,11,0.3); border: 2px solid #0a0a0f; }
+        
+        .setting-option {
+            background: #2a2734;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid rgba(245,158,11,0.2);
+        }
+        
+        .setting-option:hover {
+            border-color: #f59e0b;
+            background: rgba(245,158,11,0.1);
+        }
+        
+        .setting-option-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .setting-option-desc {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        
+        .inline-edit {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .inline-edit input {
+            flex: 1;
+            background: #1a1a2e;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .inline-edit button {
+            background: #f59e0b;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #0a0a0f;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Game Popup Grid */
+        .game-popup-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        
+        .game-popup-item {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(245,158,11,0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .game-popup-item:hover {
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+            background: rgba(245,158,11,0.1);
+        }
+        
+        .game-popup-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            margin: 0 auto 8px;
+            object-fit: cover;
+        }
+        
+        .game-popup-item .game-name {
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .game-popup-item .game-desc {
+            font-size: 9px;
+            color: #7a7499;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0f]">
+
+    <!-- Top Bar -->
+    <nav class="fixed top-0 w-full h-14 glass-panel z-40 border-b border-gray-800 flex items-center justify-between px-4">
+        <div class="flex items-center gap-2">
+            <img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/e359cdfe-c3a9-46ab-844c-43f4cfc383b3.png" alt="GrowGem" class="logo-img">
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="text-right">
+                <div class="text-[10px] text-gray-500">Balance</div>
+                <div class="font-mono font-bold text-yellow-400 text-sm" id="top-balance">0 WL</div>
+            </div>
+            <div id="auth-buttons" class="flex gap-2">
+                <button onclick="showLoginModal()" class="px-4 py-1.5 bg-yellow-600/20 border border-yellow-500 rounded-full text-xs font-bold">Login</button>
+                <button onclick="showRegisterModal()" class="px-4 py-1.5 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-full text-xs font-bold">Daftar</button>
+            </div>
+            <div id="profile-button" class="profile-avatar" style="display: none;" onclick="showProfileModal()">
+                <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-14 pb-20 container-mobile" id="main-content">
+        <!-- Lobby View -->
+        <div id="view-lobby" class="space-y-5">
+            <!-- Hero Banner with Username -->
+            <div class="hero-banner" id="hero-banner">
+                <img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/f65e00b1-2fcd-48ec-a64b-6bfdf51d32d6.png" alt="GrowGem Banner">
+                <div class="banner-overlay">
+                    <div class="banner-username" id="banner-username">GUEST</div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Taruhan</div>
+                    <div class="stat-value text-yellow-400" id="stat-wagered">0 WL</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Bet (Kali)</div>
+                    <div class="stat-value text-blue-400" id="stat-bets-count">0x</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Profit / Loss</div>
+                    <div class="stat-value" id="stat-profit">0 WL</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">XP (1 WL = 1 XP)</div>
+                    <div class="stat-value text-purple-400" id="stat-xp">0 XP</div>
+                </div>
+            </div>
+
+            <!-- Online Players Grid -->
+            <div class="glass-panel rounded-xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <h3 class="font-bold text-sm">Online Players</h3>
+                    <span class="text-xs text-gray-500" id="online-count">0 online</span>
+                </div>
+                <div id="online-players-grid" class="online-players-grid">
+                    <div class="text-center text-xs text-gray-500 py-4">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="category-tab">
+                <button class="category-tab-btn active" onclick="switchCategory('original')">ORIGINAL</button>
+                <button class="category-tab-btn" onclick="switchCategory('growtopia')">GROWTOPIA</button>
+                <button class="category-tab-btn" onclick="switchCategory('pixelworld')">PIXEL WORLD</button>
+            </div>
+
+            <!-- Original Games Category -->
+            <div id="category-original" class="game-category active">
+                <div class="flex justify-between mb-3">
+                    <h2 class="font-bold text-sm">Original Games</h2>
+                    <button onclick="openGamePopup()" class="text-xs text-yellow-400 flex gap-1"><i data-lucide="grid" class="w-3 h-3"></i>Semua</button>
+                </div>
+                <div class="horizontal-scroll">
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('towers')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/9d9df756-986c-462b-b29b-b9aa2661c9c6.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">TOWERS</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('mines')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/b7163053-6437-4d49-8ed6-1b953dc1f3e7.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">MINES</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('dice')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/10fe6811-5215-44b7-a1c4-1ebdd0c7f888.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">DICE</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('roulette')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/7298dd6a-6579-4b2a-93d1-c09dc34469f1.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">ROULETTE</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('keno')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/833519d8-2cd1-4a91-b9c0-2c1d1553b230.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">KENO</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('limbo')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/8486e64f-6535-4e47-8e7c-da2063dad38c.jpg" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">LIMBO</div></div></div>
+                </div>
+            </div>
+
+            <!-- Growtopia Category -->
+            <div id="category-growtopia" class="game-category">
+                <div class="flex justify-between mb-3">
+                    <h2 class="font-bold text-sm">Growtopia</h2>
+                    <button onclick="openGamePopup()" class="text-xs text-yellow-400 flex gap-1"><i data-lucide="grid" class="w-3 h-3"></i>Semua</button>
+                </div>
+                <div class="horizontal-scroll">
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('reme')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/256a83b9-f73d-461c-8378-b5a5b5981d04.png" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">REME</div></div></div>
+                </div>
+            </div>
+
+            <!-- Pixel World Category -->
+            <div id="category-pixelworld" class="game-category">
+                <div class="flex justify-between mb-3">
+                    <h2 class="font-bold text-sm">Pixel World</h2>
+                    <button onclick="openGamePopup()" class="text-xs text-yellow-400 flex gap-1"><i data-lucide="grid" class="w-3 h-3"></i>Semua</button>
+                </div>
+                <div class="horizontal-scroll">
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('dirt')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/858b6192-31c9-4f2c-a5cb-b4680bcde198.png" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">DIRT</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('tictactoe')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/1c5ba11b-c092-4376-9af5-22436a3e3dc1.png" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">TIC TAC TOE</div></div></div>
+                    <div class="game-card rounded-xl overflow-hidden" onclick="loadGame('fishing')"><img src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/4cf1e105-409f-48b7-94bf-277fb8dffc99.png" class="game-card-image"><div class="p-2 text-center"><div class="font-bold text-xs">FISHING</div></div></div>
+                </div>
+            </div>
+
+            <!-- Live Bets Section -->
+            <div class="glass-panel rounded-xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <h3 class="font-bold text-sm">Live Bets</h3>
+                </div>
+                <div id="live-bets-container" class="space-y-2 max-h-40 overflow-y-auto">
+                    <div class="text-center text-xs text-gray-600 py-3">Menunggu taruhan...</div>
+                </div>
+            </div>
+
+            <!-- Provably Fair Section -->
+            <div class="glass-panel rounded-xl p-4">
+                <div class="flex justify-between mb-3">
+                    <h3 class="font-bold text-sm">Provably Fair</h3>
+                    <button onclick="rotateSeed()" class="text-xs text-yellow-400 flex gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i>Rotate</button>
+                </div>
+                <div class="seed-box mb-2"><div class="text-[10px] text-gray-500">Client Seed</div><div class="text-[11px] text-yellow-400 break-all" id="client-seed">-</div></div>
+                <div class="seed-box mb-2"><div class="text-[10px] text-gray-500">Server Seed</div><div class="text-[11px] text-gray-400 break-all" id="server-seed">-</div></div>
+                <div class="seed-box"><div class="text-[10px] text-gray-500">Nonce</div><div class="text-[11px] text-green-400" id="nonce">0</div></div>
+            </div>
+        </div>
+
+        <!-- Chat View -->
+        <div id="view-chat" class="hidden">
+            <div class="glass-panel rounded-xl p-4 h-[calc(100vh-120px)] flex flex-col">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-gray-800">
+                    <h3 class="font-bold text-base">Live Chat</h3>
+                    <span class="text-xs text-gray-500">Last 8 messages</span>
+                </div>
+                <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 mb-4"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Ketik pesan..." class="flex-1 bg-[#1a1a2e] border border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-yellow-500">
+                    <button onclick="sendChatMessage()" class="px-5 py-3 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-xl text-sm font-bold">Kirim</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game View -->
+        <div id="view-game" class="hidden h-[calc(100vh-100px)] flex flex-col">
+            <div class="flex-1 bg-[#0f0f1a] rounded-2xl overflow-hidden mb-3 relative" id="game-area">
+                <button onclick="backToLobby()" class="absolute top-3 left-3 z-20 p-2 bg-black/60 backdrop-blur rounded-xl">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <div id="game-container" class="w-full h-full flex items-center justify-center p-3 overflow-y-auto"></div>
+            </div>
+            <div class="glass-panel rounded-xl">
+                <div class="p-4 space-y-3">
+                    <div>
+                        <div class="flex justify-between text-xs text-gray-500 mb-2">
+                            <span>Jumlah Taruhan</span>
+                            <span class="text-yellow-400"><span id="bet-display">1</span> WL</span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="bet-amount" value="1" min="1" step="1" class="w-full bg-[#1a1a2e] border border-gray-700 rounded-xl px-4 py-3 text-white font-mono text-base" oninput="updateBetDisplay(this.value)">
+                            <div class="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+                                <button onclick="halfBet()" class="px-3 py-1 bg-gray-800 rounded-lg text-xs">½</button>
+                                <button onclick="doubleBet()" class="px-3 py-1 bg-gray-800 rounded-lg text-xs">2×</button>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="setBet(1)" class="flex-1 py-2 bg-[#1a1a2e] rounded-lg text-xs">1 WL</button>
+                            <button onclick="setBet(5)" class="flex-1 py-2 bg-[#1a1a2e] rounded-lg text-xs">5 WL</button>
+                            <button onclick="setBet(10)" class="flex-1 py-2 bg-[#1a1a2e] rounded-lg text-xs">10 WL</button>
+                            <button onclick="setBet(50)" class="flex-1 py-2 bg-[#1a1a2e] rounded-lg text-xs">50 WL</button>
+                            <button onclick="setBet(100)" class="flex-1 py-2 bg-[#1a1a2e] rounded-lg text-xs">100 WL</button>
+                        </div>
+                    </div>
+                    <div id="game-controls" class="space-y-2"></div>
+                    <button id="action-btn" class="w-full py-3 btn-bet text-white font-bold rounded-xl text-base"><span>BET</span><span class="text-xs opacity-80" id="action-amount">(1 WL)</span></button>
+                </div>
+                <div class="h-32 border-t border-gray-800 bg-[#0f0f1a] p-3 overflow-y-auto">
+                    <div class="text-[10px] text-gray-500 mb-2">Riwayat Taruhan</div>
+                    <div id="bet-history" class="space-y-1"><div class="text-center text-xs text-gray-600 py-3">Belum ada taruhan</div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="showView('lobby')" id="nav-lobby">
+            <i data-lucide="home" class="nav-icon w-5 h-5"></i>
+            <span>Beranda</span>
+        </div>
+        <div class="nav-item" onclick="openGamePopup()" id="nav-games">
+            <i data-lucide="gamepad-2" class="nav-icon w-5 h-5"></i>
+            <span>Game</span>
+        </div>
+        <div class="nav-item nav-center" onclick="openWallet()" id="nav-wallet">
+            <div class="nav-icon">
+                <i data-lucide="plus" class="w-6 h-6 text-white"></i>
+            </div>
+            <span>Wallet</span>
+        </div>
+        <div class="nav-item" onclick="showView('chat')" id="nav-chat">
+            <i data-lucide="message-circle" class="nav-icon w-5 h-5"></i>
+            <span>Chat</span>
+        </div>
+        <div class="nav-item" onclick="showProfileModal()" id="nav-profile">
+            <i data-lucide="user" class="nav-icon w-5 h-5"></i>
+            <span>Profil</span>
+        </div>
+    </div>
+
+    <!-- Game Popup Grid -->
+    <div class="popup-overlay fixed inset-0 bg-black/80 backdrop-blur z-50 hidden" id="popup-overlay" onclick="closeGamePopup()"></div>
+    <div class="game-popup fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0a0a0f] to-[#1a1a2e] rounded-t-3xl transform translate-y-full transition-transform duration-300 z-50 max-h-[80vh] overflow-y-auto" id="game-popup">
+        <div class="p-5">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="font-bold text-lg">🎮 All Games</h3>
+                <button onclick="closeGamePopup()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="game-popup-grid" id="game-popup-grid">
+                <!-- Games will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-end"><button onclick="closeLoginModal()" class="text-gray-400 text-xl">×</button></div>
+            <h2 class="text-2xl font-bold text-center mb-4">Login</h2>
+            <input type="text" id="login-username" class="modal-input" placeholder="Username atau Email">
+            <input type="password" id="login-password" class="modal-input" placeholder="Password">
+            <div id="login-error" class="text-red-400 text-xs hidden"></div>
+            <button onclick="handleLogin()" class="modal-button">Masuk</button>
+            <div class="text-center mt-4 text-gray-500 text-sm cursor-pointer" onclick="switchToRegister()">Belum punya akun? <span class="text-yellow-400">Daftar</span></div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-end"><button onclick="closeRegisterModal()" class="text-gray-400 text-xl">×</button></div>
+            <h2 class="text-2xl font-bold text-center mb-4">Daftar Akun</h2>
+            <input type="text" id="reg-username" class="modal-input" placeholder="Username">
+            <input type="email" id="reg-email" class="modal-input" placeholder="Email">
+            <input type="tel" id="reg-wa" class="modal-input" placeholder="Nomor WhatsApp">
+            <input type="password" id="reg-password" class="modal-input" placeholder="Password">
+            <input type="password" id="reg-confirm-password" class="modal-input" placeholder="Konfirmasi Password">
+            <input type="text" id="reg-affiliate" class="modal-input" placeholder="Kode Affiliate (Opsional)">
+            <div id="register-error" class="text-red-400 text-xs hidden"></div>
+            <div id="register-success" class="text-green-400 text-xs hidden"></div>
+            <button onclick="handleRegister()" class="modal-button">Daftar</button>
+            <div class="text-center mt-4 text-gray-500 text-sm cursor-pointer" onclick="switchToLogin()">Sudah punya akun? <span class="text-yellow-400">Login</span></div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-end"><button onclick="closeProfileModal()" class="text-gray-400 text-xl">×</button></div>
+            
+            <div class="text-center mb-6">
+                <div class="profile-avatar-large mx-auto" onclick="changeProfilePicture()">
+                    <img id="profile-avatar-img" src="" style="display: none;">
+                    <i data-lucide="user" class="w-12 h-12 text-white" id="profile-avatar-icon" style="margin: 24px auto;"></i>
+                    <div class="avatar-overlay">Ganti Foto</div>
+                </div>
+                <div class="font-bold text-xl text-white mt-3" id="profile-username">-</div>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid mb-4">
+                <div class="stat-card">
+                    <div class="stat-label">Total Taruhan</div>
+                    <div class="stat-value text-yellow-400" id="profile-total-bet">0 WL</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Bet (Kali)</div>
+                    <div class="stat-value text-blue-400" id="profile-bets-count">0x</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Profit / Loss</div>
+                    <div class="stat-value" id="profile-profit">0 WL</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">XP (1 WL = 1 XP)</div>
+                    <div class="stat-value text-purple-400" id="profile-xp">0 XP</div>
+                </div>
+            </div>
+            
+            <!-- Level Progress -->
+            <div class="bg-[#2a2734] rounded-xl p-3 mb-4">
+                <div class="flex justify-between text-xs mb-2">
+                    <span class="text-gray-400">Level</span>
+                    <span class="text-yellow-400 font-bold" id="profile-level">1</span>
+                </div>
+                <div class="bg-[#1a1a2e] rounded-full h-2 overflow-hidden">
+                    <div class="bg-gradient-to-r from-yellow-600 to-yellow-400 h-full rounded-full" id="profile-progress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Account Settings -->
+            <div class="border-t border-gray-800 pt-4 mb-4">
+                <h4 class="text-sm font-bold text-gray-400 mb-3">Account Settings</h4>
+                
+                <div class="setting-option" onclick="toggleEdit('username-edit')">
+                    <div class="setting-option-title">Username</div>
+                    <div class="setting-option-desc" id="profile-username-display">-</div>
+                    <div id="username-edit" class="inline-edit hidden">
+                        <input type="text" id="edit-username" placeholder="New Username">
+                        <button onclick="updateUsername()">Save</button>
+                    </div>
+                </div>
+                
+                <div class="setting-option" onclick="toggleEdit('email-edit')">
+                    <div class="setting-option-title">Email</div>
+                    <div class="setting-option-desc" id="profile-email-display">-</div>
+                    <div id="email-edit" class="inline-edit hidden">
+                        <input type="email" id="edit-email" placeholder="New Email">
+                        <button onclick="updateEmail()">Save</button>
+                    </div>
+                </div>
+                
+                <div class="setting-option" onclick="toggleEdit('wa-edit')">
+                    <div class="setting-option-title">WhatsApp</div>
+                    <div class="setting-option-desc" id="profile-wa-display">-</div>
+                    <div id="wa-edit" class="inline-edit hidden">
+                        <input type="tel" id="edit-wa" placeholder="New WhatsApp">
+                        <button onclick="updateWA()">Save</button>
+                    </div>
+                </div>
+                
+                <div class="setting-option" onclick="toggleEdit('password-edit')">
+                    <div class="setting-option-title">Password</div>
+                    <div class="setting-option-desc">••••••••</div>
+                    <div id="password-edit" class="inline-edit hidden">
+                        <input type="password" id="old-password" placeholder="Old Password">
+                        <input type="password" id="new-password" placeholder="New Password">
+                        <input type="password" id="confirm-password" placeholder="Confirm Password">
+                        <button onclick="updatePassword()">Save</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="logout()" class="w-full py-3 bg-red-600/20 border border-red-500/50 rounded-xl text-red-400 font-bold">Logout</button>
+        </div>
+    </div>
+
+    <!-- Wallet Modal - Coming Soon -->
+    <div id="wallet-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90">
+        <div class="bg-gradient-to-br from-[#1a1a2e] to-[#13131f] w-full max-w-md rounded-2xl border border-yellow-500/30 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Wallet</h2>
+                <button onclick="closeWallet()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="coming-soon-badge">
+                <i data-lucide="construction" class="w-12 h-12 text-yellow-400 mx-auto mb-3"></i>
+                <div class="text-lg font-bold text-yellow-400 mb-2">Coming Soon</div>
+                <div class="text-sm text-gray-400">Fitur wallet sedang dalam pengembangan</div>
+            </div>
+            <div class="mt-6 text-center">
+                <div class="text-xs text-gray-500">Current Balance</div>
+                <div class="text-2xl font-bold font-mono text-yellow-400" id="wallet-balance">0 WL</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let users = JSON.parse(localStorage.getItem('growgem_users')) || {};
+        let currentUser = localStorage.getItem('growgem_current_user');
+        let chatMessages = JSON.parse(localStorage.getItem('growgem_chat')) || [];
+        let liveBets = JSON.parse(localStorage.getItem('growgem_livebets')) || [];
+        let onlinePlayers = JSON.parse(localStorage.getItem('growgem_online')) || [];
+        
+        let GameState = {
+            balance: 0,
+            wagered: 0,
+            profit: 0,
+            totalBets: 0,
+            xp: 0,
+            currentGame: null,
+            isPlaying: false,
+            clientSeed: '',
+            serverSeed: '',
+            nonce: 0
+        };
+        
+        let currentGameAction = null;
+        let rouletteIsSpinning = false;
+        
+        // Game states
+        let towersGameActive = false, towersCurrentLevel = 0, towersBombs = [], towersDifficulty = 'easy', towersBetAmount = 1;
+        let minesGameActive = false, minesGrid = [], minesRevealed = [], minesBetAmount = 1, minesCount = 3, minesCurrentMultiplier = 1;
+        let minesControlsLocked = false;
+        let diceGameActive = false, diceRollUnder = 50;
+        let remeGameActive = false, remeBetAmount = 1;
+        let dirtGameActive = false, dirtBetAmount = 1;
+        let tictactoeGameActive = false, tttPlayerMoves = [], tttBotMoves = [], tttCurrentMove = 0, tttBetAmount = 1;
+        let fishingGameActive = false, fishingBetAmount = 1;
+        
+        const MIN_BET = 1;
+        const DEFAULT_BALANCE = 100;
+        const TOWERS_ROWS = 7, TOWERS_COLS = 3;
+        const TOWERS_MULTIPLIERS = { easy: [1.05,1.10,1.15,1.22,1.30,1.40,1.50], normal: [1.08,1.15,1.25,1.40,1.60,1.80,2.00], hard: [1.10,1.20,1.35,1.55,1.80,2.20,3.00] };
+        const BOMB_COUNT = { easy:1, normal:1, hard:2 };
+        
+        const DIRT_GEMS = [
+            { name: 'Small Gem', multiplier: 0, chance: 45, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/6cc8b0ae-0932-499f-9bc6-f06ff776e0ad.webp' },
+            { name: 'Standard Gem', multiplier: 1.5, chance: 35, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/d3cb58f0-4ded-4108-ace6-b9791e86a6b9.webp' },
+            { name: 'Big Gem', multiplier: 2.5, chance: 15, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/762a3ce2-c837-4d90-b1d5-6ef0d2b12937.webp' },
+            { name: 'Mega Gem', multiplier: 5.0, chance: 5, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/a9e16dcd-c5e1-48e2-a132-09cd0c237b30.webp' }
+        ];
+        
+        const FISH_DATA = [
+            { name: 'Gold Fish', multiplier: 0.25, chance: 40, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/f82b575d-34b8-4cde-b38d-c3df71a94673.webp' },
+            { name: 'Tuna Fish', multiplier: 1.25, chance: 30, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/4c9813c0-3740-43ca-8851-6125fe1a5242.webp' },
+            { name: 'Alien Fish', multiplier: 3.00, chance: 30, image: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/18a56b35-8f9f-41f1-87e3-4ea045c9cbb7.webp' }
+        ];
+        
+        const JACKPOT_NUMBERS = [0,19,28];
+        
+        // Game list for popup
+        const ALL_GAMES = [
+            { id: 'towers', name: 'TOWERS', desc: 'x1500 max', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/9d9df756-986c-462b-b29b-b9aa2661c9c6.jpg' },
+            { id: 'mines', name: 'MINES', desc: 'x1000 max', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/b7163053-6437-4d49-8ed6-1b953dc1f3e7.jpg' },
+            { id: 'dice', name: 'DICE', desc: '98% win', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/10fe6811-5215-44b7-a1c4-1ebdd0c7f888.jpg' },
+            { id: 'roulette', name: 'ROULETTE', desc: 'x14 max', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/7298dd6a-6579-4b2a-93d1-c09dc34469f1.jpg' },
+            { id: 'keno', name: 'KENO', desc: 'x15 max', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/833519d8-2cd1-4a91-b9c0-2c1d1553b230.jpg' },
+            { id: 'limbo', name: 'LIMBO', desc: 'x100 max', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/8486e64f-6535-4e47-8e7c-da2063dad38c.jpg' },
+            { id: 'reme', name: 'REME', desc: 'Jackpot x3', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/256a83b9-f73d-461c-8378-b5a5b5981d04.png' },
+            { id: 'dirt', name: 'DIRT', desc: 'Find Gems', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/858b6192-31c9-4f2c-a5cb-b4680bcde198.png' },
+            { id: 'tictactoe', name: 'TIC TAC TOE', desc: 'vs Bot', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/1c5ba11b-c092-4376-9af5-22436a3e3dc1.png' },
+            { id: 'fishing', name: 'FISHING', desc: 'Catch Fish', img: 'https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/4cf1e105-409f-48b7-94bf-277fb8dffc99.png' }
+        ];
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        function formatWL(amount) { return amount.toFixed(2) + ' WL'; }
+        
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-600' : 'bg-yellow-600'}`;
+            toast.textContent = msg;
+            container.innerHTML = '';
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function updateBalance() {
+            document.getElementById('top-balance').innerHTML = formatWL(GameState.balance);
+            document.getElementById('wallet-balance').innerHTML = formatWL(GameState.balance);
+            if (currentUser && users[currentUser]) {
+                users[currentUser].balance = GameState.balance;
+                localStorage.setItem('growgem_users', JSON.stringify(users));
+            }
+        }
+        
+        function updateStats() {
+            document.getElementById('stat-wagered').textContent = formatWL(GameState.wagered);
+            document.getElementById('stat-bets-count').textContent = GameState.totalBets + 'x';
+            const profitElem = document.getElementById('stat-profit');
+            profitElem.textContent = (GameState.profit >= 0 ? '+' : '') + formatWL(Math.abs(GameState.profit));
+            profitElem.className = `stat-value ${GameState.profit >= 0 ? 'positive' : 'negative'}`;
+            document.getElementById('stat-xp').textContent = GameState.xp + ' XP';
+        }
+        
+        function updateProfileStats() {
+            document.getElementById('profile-total-bet').textContent = formatWL(GameState.wagered);
+            document.getElementById('profile-bets-count').textContent = GameState.totalBets + 'x';
+            const profitElem = document.getElementById('profile-profit');
+            profitElem.textContent = (GameState.profit >= 0 ? '+' : '') + formatWL(Math.abs(GameState.profit));
+            profitElem.className = `stat-value ${GameState.profit >= 0 ? 'positive' : 'negative'}`;
+            document.getElementById('profile-xp').textContent = GameState.xp + ' XP';
+            document.getElementById('profile-username-display').textContent = currentUser;
+            if (users[currentUser]) {
+                document.getElementById('profile-email-display').textContent = users[currentUser].email || '-';
+                document.getElementById('profile-wa-display').textContent = users[currentUser].wa || '-';
+            }
+        }
+        
+        function updateBannerUsername() {
+            const bannerEl = document.getElementById('banner-username');
+            if (bannerEl) {
+                bannerEl.textContent = currentUser ? currentUser.toUpperCase() : 'GUEST';
+            }
+        }
+        
+        function addXP(amount) {
+            GameState.xp += amount;
+            let level = Math.floor(GameState.xp / 100) + 1;
+            if (users[currentUser]) {
+                users[currentUser].xp = GameState.xp;
+                users[currentUser].level = level;
+            }
+            document.getElementById('profile-level').textContent = level;
+            let progress = (GameState.xp % 100) / 100 * 100;
+            document.getElementById('profile-progress').style.width = progress + '%';
+            updateStats();
+        }
+        
+        function generateSeed() {
+            GameState.clientSeed = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            GameState.serverSeed = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            document.getElementById('server-seed').textContent = GameState.serverSeed.substring(0, 32);
+            document.getElementById('client-seed').textContent = GameState.clientSeed;
+            document.getElementById('nonce').textContent = GameState.nonce;
+        }
+        
+        function rotateSeed() { generateSeed(); GameState.nonce = 0; showToast('Seed rotated', 'success'); }
+        
+        function addToHistory(game, bet, mult, payout) {
+            if (!currentUser) return;
+            const historyDiv = document.getElementById('bet-history');
+            const div = document.createElement('div');
+            const isWin = payout > 0;
+            div.className = `flex justify-between items-center p-2 rounded-lg ${isWin ? 'bg-green-900/20 border border-green-900/50' : 'bg-red-900/20 border border-red-900/50'}`;
+            div.innerHTML = `<div><span class="text-xs text-gray-400">${game}</span><span class="ml-1 text-xs">${bet} WL</span></div><div class="text-right"><div class="text-xs ${isWin ? 'text-green-400' : 'text-red-400'} font-bold">${isWin ? '+' : ''}${payout.toFixed(2)} WL</div><div class="text-[9px] text-gray-500">${mult.toFixed(2)}x</div></div>`;
+            if (historyDiv.children[0]?.textContent.includes('Belum')) historyDiv.innerHTML = '';
+            historyDiv.insertBefore(div, historyDiv.firstChild);
+            if (historyDiv.children.length > 20) historyDiv.lastChild.remove();
+            
+            addXP(bet);
+        }
+        
+        function addLiveBet(game, username, betAmount, payout, isWin) {
+            liveBets.unshift({ game: game.toUpperCase(), username, betAmount, payout, isWin, timestamp: Date.now(), userAvatar: users[username]?.profilePicture || null });
+            if (liveBets.length > 20) liveBets.pop();
+            localStorage.setItem('growgem_livebets', JSON.stringify(liveBets));
+            updateLiveBetsDisplay();
+        }
+        
+        function updateLiveBetsDisplay() {
+            const container = document.getElementById('live-bets-container');
+            if (!container) return;
+            if (liveBets.length === 0) { container.innerHTML = '<div class="text-center text-xs text-gray-600 py-3">Menunggu taruhan...</div>'; return; }
+            container.innerHTML = liveBets.map(bet => `
+                <div class="live-bet-item flex justify-between items-center text-xs" onclick="showPlayerDetail('${bet.username}')">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-lg bg-gradient-to-r from-yellow-600 to-yellow-500 flex items-center justify-center overflow-hidden">
+                            ${bet.userAvatar ? `<img src="${bet.userAvatar}" class="w-full h-full object-cover">` : '<i data-lucide="user" class="w-3 h-3 text-white"></i>'}
+                        </div>
+                        <span class="text-yellow-400 font-bold">${bet.game}</span>
+                        <span class="text-gray-400">${bet.username}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-gray-400">${bet.betAmount} WL</span>
+                        <span class="${bet.isWin ? 'text-green-400' : 'text-red-400'} font-bold">
+                            ${bet.isWin ? '+' : '-'}${Math.abs(bet.payout - bet.betAmount).toFixed(2)} WL
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        
+        function showPlayerDetail(username) {
+            const user = users[username];
+            if (!user) return;
+            showToast(`${username} | Email: ${user.email || '-'} | WA: ${user.wa || '-'} | Total Bet: ${user.wagered || 0} WL | Profit: ${(user.profit || 0) >= 0 ? '+' : ''}${(user.profit || 0).toFixed(2)} WL`, 'info');
+        }
+        
+        function validateBet() {
+            if (!currentUser) { showToast('Login dulu!', 'error'); showLoginModal(); return false; }
+            if (GameState.isPlaying) { showToast('Selesaikan permainan dulu!', 'error'); return false; }
+            let betAmount = parseFloat(document.getElementById('bet-amount').value);
+            if (isNaN(betAmount) || betAmount < MIN_BET) { showToast(`Minimal ${MIN_BET} WL`, 'error'); return false; }
+            if (betAmount > GameState.balance) { showToast('Saldo tidak cukup!', 'error'); return false; }
+            return betAmount;
+        }
+        
+        function deductBet(betAmount) {
+            GameState.balance -= betAmount;
+            GameState.wagered += betAmount;
+            GameState.totalBets++;
+            GameState.nonce++;
+            updateBalance(); updateStats(); updateProfileStats();
+            document.getElementById('nonce').textContent = GameState.nonce;
+            return true;
+        }
+        
+        function updateBetDisplay(val) {
+            let numVal = Math.max(MIN_BET, parseInt(val) || MIN_BET);
+            document.getElementById('bet-amount').value = numVal;
+            document.getElementById('bet-display').textContent = numVal;
+            document.getElementById('action-amount').textContent = '(' + numVal + ' WL)';
+        }
+        function halfBet() { let i = document.getElementById('bet-amount'); i.value = Math.max(MIN_BET, Math.floor(parseInt(i.value) / 2)); updateBetDisplay(i.value); }
+        function doubleBet() { let i = document.getElementById('bet-amount'); i.value = Math.floor(parseInt(i.value) * 2); updateBetDisplay(i.value); }
+        function setBet(amt) { document.getElementById('bet-amount').value = amt; updateBetDisplay(amt); }
+        
+        // ==================== ONLINE PLAYERS ====================
+        function updateOnlinePlayers() {
+            if (!currentUser) {
+                document.getElementById('online-players-grid').innerHTML = '<div class="text-center text-xs text-gray-500 py-4">Login to see online players</div>';
+                document.getElementById('online-count').textContent = '0 online';
+                return;
+            }
+            
+            if (!onlinePlayers.includes(currentUser)) {
+                onlinePlayers.push(currentUser);
+                localStorage.setItem('growgem_online', JSON.stringify(onlinePlayers));
+            }
+            
+            document.getElementById('online-count').textContent = onlinePlayers.length + ' online';
+            
+            if (onlinePlayers.length === 0) {
+                document.getElementById('online-players-grid').innerHTML = '<div class="text-center text-xs text-gray-500 py-4">No players online</div>';
+                return;
+            }
+            
+            document.getElementById('online-players-grid').innerHTML = onlinePlayers.map(player => `
+                <div class="online-player" onclick="showPlayerDetail('${player}')">
+                    <div class="online-avatar">
+                        ${users[player]?.profilePicture ? `<img src="${users[player].profilePicture}">` : '<i data-lucide="user" class="w-4 h-4 text-white"></i>'}
+                    </div>
+                    <div class="online-name">${player}</div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        
+        function removeFromOnline() {
+            const index = onlinePlayers.indexOf(currentUser);
+            if (index !== -1) onlinePlayers.splice(index, 1);
+            localStorage.setItem('growgem_online', JSON.stringify(onlinePlayers));
+        }
+        
+        // ==================== AUTH FUNCTIONS ====================
+        function loadUsers() {
+            if (currentUser && users[currentUser]) {
+                GameState.balance = users[currentUser].balance || DEFAULT_BALANCE;
+                GameState.wagered = users[currentUser].wagered || 0;
+                GameState.profit = users[currentUser].profit || 0;
+                GameState.totalBets = users[currentUser].totalBets || 0;
+                GameState.xp = users[currentUser].xp || 0;
+            }
+            updateBalance(); updateStats(); updateProfileStats();
+            updateBannerUsername();
+        }
+        
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('auth-buttons').style.display = 'none';
+                document.getElementById('profile-button').style.display = 'flex';
+                const user = users[currentUser];
+                if (user && user.profilePicture) {
+                    document.getElementById('profile-button').innerHTML = `<img src="${user.profilePicture}" style="width:100%;height:100%;object-fit:cover;">`;
+                } else {
+                    document.getElementById('profile-button').innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
+                }
+                updateOnlinePlayers();
+                updateBannerUsername();
+            } else {
+                document.getElementById('auth-buttons').style.display = 'flex';
+                document.getElementById('profile-button').style.display = 'none';
+                updateBannerUsername();
+            }
+            lucide.createIcons();
+        }
+        
+        function showLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+        function closeLoginModal() { document.getElementById('login-modal').style.display = 'none'; }
+        function showRegisterModal() { document.getElementById('register-modal').style.display = 'flex'; }
+        function closeRegisterModal() { document.getElementById('register-modal').style.display = 'none'; }
+        
+        function showProfileModal() {
+            if (!currentUser) { showLoginModal(); return; }
+            const user = users[currentUser];
+            document.getElementById('profile-username').textContent = currentUser;
+            document.getElementById('profile-username-display').textContent = currentUser;
+            document.getElementById('profile-email-display').textContent = user.email || '-';
+            document.getElementById('profile-wa-display').textContent = user.wa || '-';
+            document.getElementById('profile-level').textContent = user.level || 1;
+            let progress = ((user.xp || 0) % 100) / 100 * 100;
+            document.getElementById('profile-progress').style.width = progress + '%';
+            updateProfileStats();
+            
+            if (user.profilePicture) {
+                document.getElementById('profile-avatar-img').src = user.profilePicture;
+                document.getElementById('profile-avatar-img').style.display = 'block';
+                document.getElementById('profile-avatar-icon').style.display = 'none';
+            } else {
+                document.getElementById('profile-avatar-img').style.display = 'none';
+                document.getElementById('profile-avatar-icon').style.display = 'flex';
+            }
+            document.getElementById('profile-modal').style.display = 'flex';
+            lucide.createIcons();
+        }
+        function closeProfileModal() { document.getElementById('profile-modal').style.display = 'none'; }
+        function switchToRegister() { closeLoginModal(); showRegisterModal(); }
+        function switchToLogin() { closeRegisterModal(); showLoginModal(); }
+        
+        function toggleEdit(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+        
+        function updateUsername() {
+            const newUsername = document.getElementById('edit-username').value.trim();
+            if (!newUsername) { showToast('Username tidak boleh kosong', 'error'); return; }
+            if (newUsername === currentUser) { showToast('Username sama dengan yang lama', 'error'); return; }
+            if (users[newUsername]) { showToast('Username sudah digunakan', 'error'); return; }
+            
+            const userData = users[currentUser];
+            users[newUsername] = { ...userData, username: newUsername };
+            delete users[currentUser];
+            
+            chatMessages = chatMessages.map(msg => msg.username === currentUser ? { ...msg, username: newUsername } : msg);
+            liveBets = liveBets.map(bet => bet.username === currentUser ? { ...bet, username: newUsername } : bet);
+            const onlineIndex = onlinePlayers.indexOf(currentUser);
+            if (onlineIndex !== -1) onlinePlayers[onlineIndex] = newUsername;
+            
+            currentUser = newUsername;
+            localStorage.setItem('growgem_current_user', currentUser);
+            localStorage.setItem('growgem_users', JSON.stringify(users));
+            localStorage.setItem('growgem_chat', JSON.stringify(chatMessages));
+            localStorage.setItem('growgem_livebets', JSON.stringify(liveBets));
+            localStorage.setItem('growgem_online', JSON.stringify(onlinePlayers));
+            
+            showToast('Username berhasil diubah!', 'success');
+            document.getElementById('profile-username').textContent = currentUser;
+            document.getElementById('profile-username-display').textContent = currentUser;
+            document.getElementById('edit-username').value = '';
+            document.getElementById('username-edit').classList.add('hidden');
+            updateUI();
+            updateBannerUsername();
+        }
+        
+        function updateEmail() {
+            const newEmail = document.getElementById('edit-email').value.trim();
+            if (!newEmail || !newEmail.includes('@')) { showToast('Email tidak valid', 'error'); return; }
+            users[currentUser].email = newEmail;
+            localStorage.setItem('growgem_users', JSON.stringify(users));
+            showToast('Email berhasil diubah!', 'success');
+            document.getElementById('profile-email-display').textContent = newEmail;
+            document.getElementById('edit-email').value = '';
+            document.getElementById('email-edit').classList.add('hidden');
+        }
+        
+        function updateWA() {
+            const newWA = document.getElementById('edit-wa').value.trim();
+            if (!newWA || newWA.length < 10) { showToast('Nomor WhatsApp tidak valid', 'error'); return; }
+            users[currentUser].wa = newWA;
+            localStorage.setItem('growgem_users', JSON.stringify(users));
+            showToast('WhatsApp berhasil diubah!', 'success');
+            document.getElementById('profile-wa-display').textContent = newWA;
+            document.getElementById('edit-wa').value = '';
+            document.getElementById('wa-edit').classList.add('hidden');
+        }
+        
+        function updatePassword() {
+            const oldPass = document.getElementById('old-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+            
+            if (!oldPass || !newPass || !confirmPass) { showToast('Isi semua field password!', 'error'); return; }
+            if (users[currentUser].password !== oldPass) { showToast('Password lama salah!', 'error'); return; }
+            if (newPass.length < 4) { showToast('Password minimal 4 karakter!', 'error'); return; }
+            if (newPass !== confirmPass) { showToast('Password baru tidak cocok!', 'error'); return; }
+            
+            users[currentUser].password = newPass;
+            localStorage.setItem('growgem_users', JSON.stringify(users));
+            showToast('Password berhasil diubah!', 'success');
+            document.getElementById('old-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            document.getElementById('password-edit').classList.add('hidden');
+        }
+        
+        function changeProfilePicture() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const imgData = event.target.result;
+                        users[currentUser].profilePicture = imgData;
+                        localStorage.setItem('growgem_users', JSON.stringify(users));
+                        document.getElementById('profile-avatar-img').src = imgData;
+                        document.getElementById('profile-avatar-img').style.display = 'block';
+                        document.getElementById('profile-avatar-icon').style.display = 'none';
+                        document.getElementById('profile-button').innerHTML = `<img src="${imgData}" style="width:100%;height:100%;object-fit:cover;">`;
+                        showToast('Foto profil berhasil diubah!', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+        
+        function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!username || !password) { document.getElementById('login-error').textContent = 'Isi semua field!'; document.getElementById('login-error').style.display = 'block'; return; }
+            let user = null;
+            for (let key in users) { if (key === username || users[key].email === username) { user = users[key]; break; } }
+            if (!user || user.password !== password) { document.getElementById('login-error').textContent = 'Username/Email atau password salah!'; document.getElementById('login-error').style.display = 'block'; return; }
+            currentUser = user.username;
+            localStorage.setItem('growgem_current_user', currentUser);
+            GameState.balance = user.balance || DEFAULT_BALANCE;
+            GameState.wagered = user.wagered || 0;
+            GameState.profit = user.profit || 0;
+            GameState.totalBets = user.totalBets || 0;
+            GameState.xp = user.xp || 0;
+            updateBalance(); updateStats(); updateProfileStats(); updateUI(); closeLoginModal();
+            showToast(`Selamat datang ${currentUser}!`, 'success');
+            updateOnlinePlayers();
+            updateBannerUsername();
+        }
+        
+        function handleRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const wa = document.getElementById('reg-wa').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm-password').value;
+            const affiliate = document.getElementById('reg-affiliate').value.trim().toUpperCase();
+            document.getElementById('register-error').style.display = 'none';
+            if (!username || !email || !wa || !password || !confirm) { document.getElementById('register-error').textContent = 'Isi semua field!'; document.getElementById('register-error').style.display = 'block'; return; }
+            if (username.length < 3) { document.getElementById('register-error').textContent = 'Username minimal 3 karakter!'; document.getElementById('register-error').style.display = 'block'; return; }
+            if (!email.includes('@')) { document.getElementById('register-error').textContent = 'Email tidak valid!'; document.getElementById('register-error').style.display = 'block'; return; }
+            if (password.length < 4) { document.getElementById('register-error').textContent = 'Password minimal 4 karakter!'; document.getElementById('register-error').style.display = 'block'; return; }
+            if (password !== confirm) { document.getElementById('register-error').textContent = 'Password tidak cocok!'; document.getElementById('register-error').style.display = 'block'; return; }
+            if (users[username]) { document.getElementById('register-error').textContent = 'Username sudah terdaftar!'; document.getElementById('register-error').style.display = 'block'; return; }
+            let bonus = 0;
+            if (affiliate === 'GROWGEM') bonus = 50;
+            users[username] = { username, email, wa, password, balance: DEFAULT_BALANCE + bonus, wagered: 0, profit: 0, totalBets: 0, totalWin: 0, level: 1, xp: 0 };
+            localStorage.setItem('growgem_users', JSON.stringify(users));
+            currentUser = username;
+            localStorage.setItem('growgem_current_user', currentUser);
+            GameState.balance = users[username].balance;
+            GameState.wagered = 0; GameState.profit = 0; GameState.totalBets = 0; GameState.xp = 0;
+            updateBalance(); updateStats(); updateProfileStats(); updateUI();
+            closeRegisterModal();
+            showToast(`Registrasi berhasil! Selamat datang ${username}!`, 'success');
+            updateOnlinePlayers();
+            updateBannerUsername();
+        }
+        
+        function logout() {
+            removeFromOnline();
+            currentUser = null;
+            localStorage.removeItem('growgem_current_user');
+            GameState.balance = 0; GameState.wagered = 0; GameState.profit = 0; GameState.totalBets = 0; GameState.xp = 0;
+            GameState.isPlaying = false;
+            updateBalance(); updateStats(); updateUI(); closeProfileModal();
+            showToast('Logout berhasil!', 'info');
+            updateOnlinePlayers();
+            updateBannerUsername();
+        }
+        
+        function claimBonus() {
+            if (!currentUser) { showToast('Login dulu!', 'error'); showLoginModal(); return; }
+            GameState.balance += 200;
+            updateBalance();
+            showToast('Bonus claimed! +200 WL', 'success');
+        }
+        
+        // ==================== CHAT FUNCTIONS (8 messages only) ====================
+        function renderChatMessages() {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+            const last8 = chatMessages.slice(-8);
+            if (last8.length === 0) {
+                container.innerHTML = '<div class="chat-message"><div class="chat-avatar"><i data-lucide="user" class="w-5 h-5"></i></div><div class="chat-content"><span class="chat-username">System</span><div class="chat-message-text">Selamat datang di Live Chat!</div></div></div>';
+                lucide.createIcons();
+                return;
+            }
+            container.innerHTML = last8.map(msg => {
+                const user = users[msg.username];
+                return `
+                    <div class="chat-message" onclick="showPlayerDetail('${msg.username}')">
+                        <div class="chat-avatar" onclick="event.stopPropagation(); showPlayerDetail('${msg.username}')">
+                            ${user?.profilePicture ? `<img src="${user.profilePicture}">` : '<i data-lucide="user" class="w-5 h-5"></i>'}
+                        </div>
+                        <div class="chat-content">
+                            <span class="chat-username">${escapeHtml(msg.username)}</span>
+                            <div class="chat-message-text">${escapeHtml(msg.message)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+        
+        function sendChatMessage() {
+            if (!currentUser) { showToast('Login dulu!', 'error'); showLoginModal(); return; }
+            let message = document.getElementById('chat-input').value.trim();
+            if (!message) return;
+            message = message.replace(/[<>]/g, '').substring(0, 200);
+            chatMessages.push({ username: currentUser, message, timestamp: Date.now() });
+            if (chatMessages.length > 50) chatMessages.shift();
+            localStorage.setItem('growgem_chat', JSON.stringify(chatMessages));
+            renderChatMessages();
+            document.getElementById('chat-input').value = '';
+            showToast('Pesan terkirim!', 'success');
+        }
+        
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        
+        // ==================== VIEW FUNCTIONS ====================
+        function showView(view) {
+            document.getElementById('view-lobby').classList.add('hidden');
+            document.getElementById('view-game').classList.add('hidden');
+            document.getElementById('view-chat').classList.add('hidden');
+            if (view === 'lobby') document.getElementById('view-lobby').classList.remove('hidden');
+            else if (view === 'game') document.getElementById('view-game').classList.remove('hidden');
+            else if (view === 'chat') document.getElementById('view-chat').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(`nav-${view}`)?.classList.add('active');
+            if (view === 'chat') renderChatMessages();
+        }
+        
+        function openGamePopup() {
+            // Populate game grid
+            const gridContainer = document.getElementById('game-popup-grid');
+            if (gridContainer) {
+                gridContainer.innerHTML = ALL_GAMES.map(game => `
+                    <div class="game-popup-item" onclick="selectGame('${game.id}')">
+                        <img src="${game.img}" alt="${game.name}">
+                        <div class="game-name">${game.name}</div>
+                        <div class="game-desc">${game.desc}</div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('game-popup').classList.add('open');
+            document.getElementById('popup-overlay').classList.add('open');
+            lucide.createIcons();
+        }
+        
+        function closeGamePopup() {
+            document.getElementById('game-popup').classList.remove('open');
+            document.getElementById('popup-overlay').classList.remove('open');
+        }
+        
+        function selectGame(game) { closeGamePopup(); loadGame(game); }
+        
+        function switchCategory(category) {
+            document.querySelectorAll('.category-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.category-tab-btn[onclick="switchCategory('${category}')"]`).classList.add('active');
+            document.getElementById('category-original').classList.remove('active');
+            document.getElementById('category-growtopia').classList.remove('active');
+            document.getElementById('category-pixelworld').classList.remove('active');
+            document.getElementById(`category-${category}`).classList.add('active');
+        }
+        
+        function openWallet() { document.getElementById('wallet-modal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeWallet() { document.getElementById('wallet-modal').classList.add('hidden'); }
+        
+        function backToLobby() {
+            if (GameState.isPlaying) {
+                GameState.isPlaying = false;
+                towersGameActive = false; minesGameActive = false; diceGameActive = false;
+                remeGameActive = false; dirtGameActive = false;
+                tictactoeGameActive = false; fishingGameActive = false;
+                showToast('Anda meninggalkan game - KALAH OTOMATIS!', 'error');
+            }
+            showView('lobby');
+        }
+        
+        // ==================== ROULETTE GAME ====================
+        function initRouletteGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let betAmount = 0;
+            let selectedBet = 'red';
+            
+            const rouletteNumbers = [
+                { number: 0, color: 'green', multiplier: 14 },
+                { number: 1, color: 'red', multiplier: 2 }, { number: 2, color: 'black', multiplier: 2 },
+                { number: 3, color: 'red', multiplier: 2 }, { number: 4, color: 'black', multiplier: 2 },
+                { number: 5, color: 'red', multiplier: 2 }, { number: 6, color: 'black', multiplier: 2 },
+                { number: 7, color: 'red', multiplier: 2 }, { number: 8, color: 'black', multiplier: 2 },
+                { number: 9, color: 'red', multiplier: 2 }, { number: 10, color: 'black', multiplier: 2 },
+                { number: 11, color: 'black', multiplier: 2 }, { number: 12, color: 'red', multiplier: 2 },
+                { number: 13, color: 'black', multiplier: 2 }, { number: 14, color: 'red', multiplier: 2 },
+                { number: 15, color: 'black', multiplier: 2 }, { number: 16, color: 'red', multiplier: 2 },
+                { number: 17, color: 'black', multiplier: 2 }, { number: 18, color: 'red', multiplier: 2 },
+                { number: 19, color: 'red', multiplier: 2 }, { number: 20, color: 'black', multiplier: 2 },
+                { number: 21, color: 'red', multiplier: 2 }, { number: 22, color: 'black', multiplier: 2 },
+                { number: 23, color: 'red', multiplier: 2 }, { number: 24, color: 'black', multiplier: 2 },
+                { number: 25, color: 'red', multiplier: 2 }, { number: 26, color: 'black', multiplier: 2 },
+                { number: 27, color: 'red', multiplier: 2 }, { number: 28, color: 'black', multiplier: 2 },
+                { number: 29, color: 'black', multiplier: 2 }, { number: 30, color: 'red', multiplier: 2 },
+                { number: 31, color: 'black', multiplier: 2 }, { number: 32, color: 'red', multiplier: 2 },
+                { number: 33, color: 'black', multiplier: 2 }, { number: 34, color: 'red', multiplier: 2 },
+                { number: 35, color: 'black', multiplier: 2 }, { number: 36, color: 'red', multiplier: 2 }
+            ];
+            
+            function spinRoulette() {
+                if (rouletteIsSpinning) {
+                    showToast('Tunggu spin selesai!', 'error');
+                    return;
+                }
+                
+                betAmount = validateBet();
+                if (!betAmount) return;
+                
+                deductBet(betAmount);
+                rouletteIsSpinning = true;
+                GameState.isPlaying = true;
+                
+                document.querySelectorAll('.roulette-bet-btn').forEach(btn => {
+                    btn.classList.add('disabled');
+                });
+                
+                const wheel = document.getElementById('roulette-wheel');
+                const resultDisplay = document.getElementById('roulette-result-display');
+                const resultNumberSpan = document.getElementById('result-number');
+                const resultColorSpan = document.getElementById('result-color');
+                
+                const spins = 1800 + Math.random() * 360;
+                wheel.style.transform = `rotate(${spins}deg)`;
+                
+                setTimeout(() => {
+                    const finalDeg = spins % 360;
+                    let resultIndex = Math.floor(finalDeg / 9.47368);
+                    if (resultIndex >= 37) resultIndex = 36;
+                    const result = rouletteNumbers[resultIndex];
+                    
+                    let isWin = false;
+                    let winAmount = 0;
+                    let multiplier = 0;
+                    
+                    if (selectedBet === 'red' && result.color === 'red') {
+                        isWin = true;
+                        multiplier = 2;
+                        winAmount = betAmount * multiplier;
+                    } else if (selectedBet === 'black' && result.color === 'black') {
+                        isWin = true;
+                        multiplier = 2;
+                        winAmount = betAmount * multiplier;
+                    } else if (selectedBet === 'green' && result.number === 0) {
+                        isWin = true;
+                        multiplier = 14;
+                        winAmount = betAmount * multiplier;
+                    }
+                    
+                    resultNumberSpan.textContent = result.number;
+                    resultColorSpan.textContent = result.color.toUpperCase();
+                    resultNumberSpan.className = `result-number ${result.color}`;
+                    resultDisplay.classList.remove('hidden');
+                    
+                    if (isWin) {
+                        GameState.balance += winAmount;
+                        GameState.profit += (winAmount - betAmount);
+                        showToast(`Menang! +${winAmount.toFixed(2)} WL (${multiplier}x)`, 'success');
+                        addToHistory('Roulette', betAmount, multiplier, winAmount - betAmount);
+                        addLiveBet('ROULETTE', currentUser, betAmount, winAmount, true);
+                    } else {
+                        showToast(`Kalah! Hasil ${result.number} ${result.color}`, 'error');
+                        addToHistory('Roulette', betAmount, 0, -betAmount);
+                        addLiveBet('ROULETTE', currentUser, betAmount, betAmount, false);
+                    }
+                    
+                    updateBalance(); updateStats(); updateProfileStats();
+                    
+                    rouletteIsSpinning = false;
+                    GameState.isPlaying = false;
+                    
+                    document.querySelectorAll('.roulette-bet-btn').forEach(btn => {
+                        btn.classList.remove('disabled');
+                    });
+                    
+                    setTimeout(() => {
+                        wheel.style.transition = 'none';
+                        wheel.style.transform = 'rotate(0deg)';
+                        setTimeout(() => {
+                            wheel.style.transition = 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                        }, 50);
+                    }, 500);
+                    
+                    currentGameAction = spinRoulette;
+                    document.getElementById('action-btn').innerHTML = '<span>SPIN</span><span class="text-xs opacity-80">(1 WL)</span>';
+                    document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+                    
+                }, 4000);
+            }
+            
+            function selectBetType(bet) {
+                if (rouletteIsSpinning) {
+                    showToast('Tidak bisa ganti pilihan saat spin!', 'error');
+                    return;
+                }
+                selectedBet = bet;
+                document.querySelectorAll('.roulette-bet-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`.roulette-bet-btn.${bet}`).classList.add('active');
+            }
+            
+            container.innerHTML = `
+                <div class="roulette-container">
+                    <div class="roulette-wheel-wrapper">
+                        <div class="roulette-pointer"></div>
+                        <div class="roulette-wheel" id="roulette-wheel"></div>
+                        <div class="roulette-center"></div>
+                    </div>
+                    <div class="roulette-buttons">
+                        <div class="roulette-bet-btn red ${selectedBet === 'red' ? 'active' : ''}" onclick="window.rouletteSelectBet('red')">
+                            MERAH<br><span class="text-xs">2x</span>
+                        </div>
+                        <div class="roulette-bet-btn black ${selectedBet === 'black' ? 'active' : ''}" onclick="window.rouletteSelectBet('black')">
+                            HITAM<br><span class="text-xs">2x</span>
+                        </div>
+                        <div class="roulette-bet-btn green ${selectedBet === 'green' ? 'active' : ''}" onclick="window.rouletteSelectBet('green')">
+                            HIJAU 0<br><span class="text-xs">14x</span>
+                        </div>
+                    </div>
+                    <div class="roulette-result hidden" id="roulette-result-display">
+                        <div class="result-number" id="result-number">-</div>
+                        <div class="result-color" id="result-color">-</div>
+                    </div>
+                </div>
+            `;
+            controls.innerHTML = '';
+            
+            window.rouletteSelectBet = selectBetType;
+            currentGameAction = spinRoulette;
+            document.getElementById('action-btn').innerHTML = '<span>SPIN</span><span class="text-xs opacity-80">(1 WL)</span>';
+            document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+        }
+        
+        // ==================== MINES GAME (with locked controls after bet) ====================
+        function initMinesGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let gameActive = false, grid = [], revealed = [], betAmount = 0, gemsFound = 0, minesCount = 3, currentMultiplier = 1;
+            
+            function calculateMultiplier() {
+                let rc = 0;
+                for (let i = 0; i < 25; i++) if (revealed[i] && !grid[i]) rc++;
+                if (rc === 0) currentMultiplier = 1;
+                else { let prob = 1; for (let i = 0; i < rc; i++) prob *= (25 - i - minesCount) / (25 - i); currentMultiplier = (1 / prob) * 0.99; }
+                document.getElementById('mines-mult').textContent = currentMultiplier.toFixed(2) + 'x';
+            }
+            
+            function renderGrid() {
+                let html = '';
+                for (let i = 0; i < 25; i++) {
+                    let cls = 'mines-cell';
+                    let iconHtml = '';
+                    if (revealed[i]) {
+                        if (grid[i]) { cls += ' bomb'; iconHtml = '<i data-lucide="skull" class="w-6 h-6 text-red-400"></i>'; }
+                        else { cls += ' revealed'; iconHtml = '<i data-lucide="gem" class="w-6 h-6 text-green-400"></i>'; }
+                    } else { iconHtml = '<i data-lucide="help-circle" class="w-6 h-6 text-gray-500"></i>'; }
+                    html += `<div class="${cls}" data-index="${i}">${iconHtml}</div>`;
+                }
+                document.getElementById('mines-grid').innerHTML = html;
+                lucide.createIcons();
+                document.querySelectorAll('.mines-cell').forEach(cell => {
+                    cell.onclick = () => {
+                        let idx = parseInt(cell.getAttribute('data-index'));
+                        if (!gameActive || revealed[idx]) return;
+                        if (grid[idx]) {
+                            revealed[idx] = true; renderGrid();
+                            gameOver(false);
+                        } else {
+                            revealed[idx] = true; gemsFound++; renderGrid(); calculateMultiplier();
+                            if (gemsFound === 25 - minesCount) cashout();
+                        }
+                    };
+                });
+            }
+            
+            function initGame() {
+                grid = Array(25).fill(false); revealed = Array(25).fill(false); gemsFound = 0;
+                let placed = 0;
+                while (placed < minesCount) { let idx = Math.floor(Math.random() * 25); if (!grid[idx]) { grid[idx] = true; placed++; } }
+                gameActive = true; GameState.isPlaying = true;
+                minesControlsLocked = true;
+                // Disable mines count slider
+                const slider = document.getElementById('mines-count-slider');
+                if (slider) slider.disabled = true;
+                renderGrid();
+                document.getElementById('mines-gems').textContent = '0';
+                document.getElementById('mines-status').textContent = 'Temukan permata!';
+                currentGameAction = cashout;
+                document.getElementById('action-btn').innerHTML = '<span>CASHOUT</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+                calculateMultiplier();
+            }
+            
+            function cashout() {
+                if (!gameActive || gemsFound === 0) return;
+                let win = betAmount * currentMultiplier;
+                GameState.balance += win; GameState.profit += (win - betAmount);
+                updateBalance(); updateStats(); updateProfileStats();
+                addToHistory('Mines', betAmount, currentMultiplier, win - betAmount);
+                addLiveBet('MINES', currentUser, betAmount, win, true);
+                showToast(`Cashout! +${win.toFixed(2)} WL`, 'success');
+                gameOver(true);
+            }
+            
+            function gameOver(won) {
+                gameActive = false; GameState.isPlaying = false;
+                minesControlsLocked = false;
+                // Enable mines count slider
+                const slider = document.getElementById('mines-count-slider');
+                if (slider) slider.disabled = false;
+                renderGrid();
+                document.getElementById('mines-status').textContent = won ? 'Menang! Main lagi?' : 'Boom! Kena bom.';
+                if (!won) addLiveBet('MINES', currentUser, betAmount, betAmount, false);
+                currentGameAction = startGame;
+                document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+            }
+            
+            function startGame() {
+                betAmount = validateBet();
+                if (!betAmount) return;
+                deductBet(betAmount);
+                initGame();
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-md mx-auto"><div class="flex justify-between mb-3"><div class="text-xs">Permata: <span id="mines-gems" class="text-green-400">0</span>/22</div><div class="text-xs">Multiplier: <span id="mines-mult" class="text-yellow-400">1.00x</span></div></div><div class="mines-grid" id="mines-grid"></div><div class="mt-3 text-center text-[10px] text-gray-500" id="mines-status">Pilih taruhan dan klik BET</div></div>`;
+            controls.innerHTML = `<div class="mines-controls" id="mines-controls"><label class="text-xs mb-1 block">Jumlah Bom</label><input type="range" min="1" max="10" value="3" id="mines-count-slider" class="w-full accent-yellow-500"><div class="flex justify-between text-xs mt-1"><span>1</span><span id="mines-count-display" class="text-yellow-400">3</span><span>10</span></div></div>`;
+            document.getElementById('mines-count-slider').oninput = (e) => { 
+                if (!minesControlsLocked) {
+                    minesCount = parseInt(e.target.value); 
+                    document.getElementById('mines-count-display').textContent = minesCount;
+                }
+            };
+            renderGrid();
+            currentGameAction = startGame;
+        }
+        
+        // ==================== TOWERS GAME ====================
+        function initTowersGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let towersGameActive = false, towersCurrentLevel = 0, towersBombs = [], towersDifficulty = 'easy', towersBetAmount = 1;
+            
+            function generateBombs() {
+                const bombCount = BOMB_COUNT[towersDifficulty];
+                towersBombs = [];
+                for (let row = 0; row < TOWERS_ROWS; row++) {
+                    const bombPositions = [];
+                    while (bombPositions.length < bombCount) {
+                        const col = Math.floor(Math.random() * TOWERS_COLS);
+                        if (!bombPositions.includes(col)) bombPositions.push(col);
+                    }
+                    towersBombs[row] = bombPositions;
+                }
+            }
+            
+            function updateMultiplierDisplay() {
+                const multipliers = TOWERS_MULTIPLIERS[towersDifficulty];
+                const sideDiv = document.getElementById('multiplierSide');
+                if (sideDiv) sideDiv.innerHTML = multipliers.map((m, i) => `<div class="multiplier-side-item ${i === towersCurrentLevel ? 'current' : ''}">${m.toFixed(2)}x</div>`).join('');
+            }
+            
+            function createTowersGrid() {
+                const wrapper = document.getElementById('towersWrapper');
+                if (!wrapper) return;
+                wrapper.innerHTML = '';
+                for (let row = 0; row < TOWERS_ROWS; row++) {
+                    const rowDiv = document.createElement('div'); rowDiv.className = 'tower-row';
+                    for (let col = 0; col < TOWERS_COLS; col++) {
+                        const cell = document.createElement('div'); cell.className = 'tower-cell';
+                        cell.dataset.row = row; cell.dataset.col = col;
+                        cell.onclick = () => towersClick(col, row);
+                        rowDiv.appendChild(cell);
+                    }
+                    wrapper.appendChild(rowDiv);
+                }
+            }
+            
+            function resetTowersGrid() {
+                document.querySelectorAll('#towersWrapper .tower-row').forEach(row => { Array.from(row.children).forEach(cell => cell.innerHTML = ''); });
+            }
+            
+            function towersClick(col, row) {
+                if (!towersGameActive) return;
+                if (row !== towersCurrentLevel) { showToast('Mulai dari baris paling bawah!', 'error'); return; }
+                const rows = document.querySelectorAll('#towersWrapper .tower-row');
+                const cell = rows[row].children[col];
+                if (cell.innerHTML !== '') return;
+                
+                if (towersBombs[row].includes(col)) {
+                    cell.innerHTML = '<i data-lucide="skull" class="w-6 h-6 text-red-400"></i>';
+                    lucide.createIcons();
+                    towersGameActive = false; GameState.isPlaying = false;
+                    showToast(`Kena Bom! Kalah ${towersBetAmount} WL`, 'error');
+                    addToHistory('Towers', towersBetAmount, 0, -towersBetAmount);
+                    addLiveBet('TOWERS', currentUser, towersBetAmount, towersBetAmount, false);
+                    currentGameAction = startGame;
+                    document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+                    document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+                } else {
+                    cell.innerHTML = '<i data-lucide="gem" class="w-6 h-6 text-green-400"></i>';
+                    lucide.createIcons();
+                    towersCurrentLevel++;
+                    updateMultiplierDisplay();
+                    if (towersCurrentLevel === TOWERS_ROWS) {
+                        const winMultiplier = TOWERS_MULTIPLIERS[towersDifficulty][TOWERS_ROWS-1];
+                        const winAmount = towersBetAmount * winMultiplier;
+                        GameState.balance += winAmount; GameState.profit += (winAmount - towersBetAmount);
+                        updateBalance(); updateStats(); updateProfileStats();
+                        towersGameActive = false; GameState.isPlaying = false;
+                        showToast(`VICTORY! +${winAmount.toFixed(2)} WL (${winMultiplier.toFixed(2)}x)`, 'success');
+                        addToHistory('Towers', towersBetAmount, winMultiplier, winAmount - towersBetAmount);
+                        addLiveBet('TOWERS', currentUser, towersBetAmount, winAmount, true);
+                        currentGameAction = startGame;
+                        document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+                        document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+                    }
+                }
+            }
+            
+            function cashout() {
+                if (!towersGameActive || towersCurrentLevel === 0) return;
+                const winMultiplier = TOWERS_MULTIPLIERS[towersDifficulty][towersCurrentLevel-1];
+                const winAmount = towersBetAmount * winMultiplier;
+                GameState.balance += winAmount; GameState.profit += (winAmount - towersBetAmount);
+                updateBalance(); updateStats(); updateProfileStats();
+                towersGameActive = false; GameState.isPlaying = false;
+                showToast(`Cashout! +${winAmount.toFixed(2)} WL (${winMultiplier.toFixed(2)}x)`, 'success');
+                addToHistory('Towers', towersBetAmount, winMultiplier, winAmount - towersBetAmount);
+                addLiveBet('TOWERS', currentUser, towersBetAmount, winAmount, true);
+                currentGameAction = startGame;
+                document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+            }
+            
+            function startGame() {
+                if (towersGameActive) return;
+                towersBetAmount = validateBet();
+                if (!towersBetAmount) return;
+                deductBet(towersBetAmount);
+                towersGameActive = true; GameState.isPlaying = true;
+                towersCurrentLevel = 0;
+                resetTowersGrid();
+                generateBombs();
+                updateMultiplierDisplay();
+                document.getElementById('action-btn').innerHTML = '<span>CASHOUT</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+                currentGameAction = cashout;
+            }
+            
+            function setDifficulty(diff) {
+                if (towersGameActive) { showToast('Selesaikan game dulu!', 'error'); return; }
+                towersDifficulty = diff;
+                document.getElementById('diffEasy').classList.toggle('active', diff === 'easy');
+                document.getElementById('diffNormal').classList.toggle('active', diff === 'normal');
+                document.getElementById('diffHard').classList.toggle('active', diff === 'hard');
+                generateBombs(); towersCurrentLevel = 0; updateMultiplierDisplay(); resetTowersGrid();
+            }
+            
+            container.innerHTML = `<div class="w-full"><div class="tower-game-container"><div class="multiplier-side" id="multiplierSide"></div><div class="towers-wrapper" id="towersWrapper"></div></div><div class="difficulty-selector"><button class="difficulty-btn" id="diffEasy" onclick="setDifficulty('easy')">Easy</button><button class="difficulty-btn" id="diffNormal" onclick="setDifficulty('normal')">Normal</button><button class="difficulty-btn" id="diffHard" onclick="setDifficulty('hard')">Hard</button></div></div>`;
+            controls.innerHTML = '';
+            createTowersGrid(); generateBombs(); updateMultiplierDisplay();
+            document.getElementById('diffEasy').classList.add('active');
+            window.setDifficulty = setDifficulty;
+            currentGameAction = startGame;
+            document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+            document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+        }
+        
+        // ==================== DICE GAME ====================
+        function initDiceGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let rollUnder = 50;
+            
+            function playDice() {
+                let bet = validateBet();
+                if (!bet) return;
+                deductBet(bet);
+                let result = Math.floor(Math.random() * 100) + 1;
+                document.getElementById('dice-result').textContent = result;
+                if (result < rollUnder) {
+                    let mult = 98 / rollUnder;
+                    let win = bet * mult;
+                    GameState.balance += win; GameState.profit += (win - bet);
+                    showToast(`Menang! Roll ${result}`, 'success');
+                    addToHistory('Dice', bet, mult, win - bet);
+                    addLiveBet('DICE', currentUser, bet, win, true);
+                } else {
+                    showToast(`Kalah! Roll ${result}`, 'error');
+                    addToHistory('Dice', bet, 0, -bet);
+                    addLiveBet('DICE', currentUser, bet, bet, false);
+                }
+                updateBalance(); updateStats(); updateProfileStats();
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-md mx-auto text-center"><div class="text-4xl font-bold mb-2" id="dice-result">-</div><div class="text-xs">Roll dibawah <span id="target-display" class="text-yellow-400">50</span> untuk menang</div><div class="relative h-3 bg-dark-800 rounded-full my-4"><div class="absolute left-0 top-0 h-full bg-yellow-600" id="dice-bar" style="width:50%"></div><div class="absolute top-0 bottom-0 w-0.5 bg-white" id="dice-pointer" style="left:50%"></div></div><div class="grid grid-cols-2 gap-3"><div class="p-2 bg-[#1a1a2e] rounded-lg"><div class="text-[10px] text-gray-500">Win Chance</div><div class="font-bold text-yellow-400" id="win-chance">50%</div></div><div class="p-2 bg-[#1a1a2e] rounded-lg"><div class="text-[10px] text-gray-500">Multiplier</div><div class="font-bold text-green-400" id="dice-mult">1.98x</div></div></div></div>`;
+            controls.innerHTML = `<div><label class="text-xs mb-1 block">Roll Dibawah</label><input type="range" min="2" max="98" value="50" id="dice-target-slider" class="w-full dice-slider"><div class="flex justify-between text-xs mt-1"><span>2</span><span class="text-yellow-400">50</span><span>98</span></div></div>`;
+            document.getElementById('dice-target-slider').oninput = (e) => { rollUnder = parseInt(e.target.value); document.getElementById('target-display').textContent = rollUnder; document.getElementById('dice-bar').style.width = rollUnder + '%'; document.getElementById('dice-pointer').style.left = rollUnder + '%'; document.getElementById('win-chance').textContent = rollUnder + '%'; document.getElementById('dice-mult').textContent = (98 / rollUnder).toFixed(2) + 'x'; };
+            currentGameAction = playDice;
+        }
+        
+        // ==================== REME GAME ====================
+        function initRemeGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let gameActive = false, betAmount = 0;
+            
+            function sumDigits(num) { if (num === 0 || num === 19 || num === 28) return 0; let sum = 0, n = num; while (n > 0) { sum += n % 10; n = Math.floor(n / 10); } while (sum > 9) { let temp = 0; while (sum > 0) { temp += sum % 10; sum = Math.floor(sum / 10); } sum = temp; } return sum; }
+            function isJackpot(num) { return JACKPOT_NUMBERS.includes(num); }
+            
+            function spin() {
+                if (gameActive) return;
+                betAmount = validateBet(); if (!betAmount) return;
+                deductBet(betAmount);
+                gameActive = true; GameState.isPlaying = true;
+                const wheel = document.getElementById('reme-wheel');
+                wheel.classList.add('spinning');
+                const playerNum = Math.floor(Math.random() * 37);
+                const houseNum = Math.floor(Math.random() * 37);
+                setTimeout(() => {
+                    wheel.classList.remove('spinning');
+                    document.getElementById('player-number').textContent = playerNum;
+                    document.getElementById('house-number').textContent = houseNum;
+                    const playerSum = sumDigits(playerNum);
+                    const houseSum = sumDigits(houseNum);
+                    let isWin = false, multiplier = 2, isJackpotWin = false;
+                    if (isJackpot(playerNum)) { isWin = true; multiplier = 3; isJackpotWin = true; }
+                    else if (!isJackpot(houseNum) && playerSum > houseSum) isWin = true;
+                    const winAmount = betAmount * multiplier;
+                    if (isWin) {
+                        GameState.balance += winAmount; GameState.profit += (winAmount - betAmount);
+                        updateBalance(); updateStats(); updateProfileStats();
+                        addToHistory('REME', betAmount, multiplier, winAmount - betAmount);
+                        addLiveBet('REME', currentUser, betAmount, winAmount, true);
+                        showToast(isJackpotWin ? `JACKPOT! +${winAmount.toFixed(2)} WL` : `Menang! +${winAmount.toFixed(2)} WL`, 'success');
+                    } else {
+                        showToast(`Kalah! -${betAmount} WL`, 'error');
+                        addToHistory('REME', betAmount, 0, -betAmount);
+                        addLiveBet('REME', currentUser, betAmount, betAmount, false);
+                    }
+                    gameActive = false; GameState.isPlaying = false;
+                    currentGameAction = spin;
+                    document.getElementById('action-btn').innerHTML = '<span>SPIN</span><span class="text-xs opacity-80">(1 WL)</span>';
+                    document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+                }, 3000);
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-sm mx-auto"><div class="bg-[#1e1b2a] rounded-xl p-6 border border-yellow-500"><div class="reme-wheel" id="reme-wheel"></div><div class="flex justify-between items-center bg-[#2a2734] rounded-2xl p-4 my-4"><div class="text-center"><div class="text-[10px] text-gray-500">Anda</div><div class="text-3xl font-bold text-yellow-400" id="player-number">0</div></div><div class="text-gray-500 text-xl">vs</div><div class="text-center"><div class="text-[10px] text-gray-500">House</div><div class="text-3xl font-bold text-yellow-400" id="house-number">0</div></div></div></div></div>`;
+            controls.innerHTML = '';
+            currentGameAction = spin;
+            document.getElementById('action-btn').innerHTML = '<span>SPIN</span><span class="text-xs opacity-80">(1 WL)</span>';
+            document.getElementById('action-btn').className = 'w-full py-3 btn-primary text-white font-bold rounded-xl text-base';
+        }
+        
+        // ==================== DIRT GAME ====================
+        function initDirtGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let gameActive = false, betAmount = 0;
+            
+            function getRandomGem() {
+                let rand = Math.random() * 100;
+                let cumulative = 0;
+                for (let gem of DIRT_GEMS) { cumulative += gem.chance; if (rand <= cumulative) return gem; }
+                return DIRT_GEMS[0];
+            }
+            
+            function playDirt() {
+                if (gameActive) return;
+                betAmount = validateBet(); if (!betAmount) return;
+                deductBet(betAmount);
+                gameActive = true; GameState.isPlaying = true;
+                const dirtImg = document.getElementById('dirt-img');
+                const resultDiv = document.getElementById('dirt-result');
+                const statusDiv = document.getElementById('dirt-status');
+                dirtImg.classList.add('cracking');
+                statusDiv.innerHTML = 'Memecah tanah...';
+                setTimeout(() => {
+                    dirtImg.classList.remove('cracking');
+                    dirtImg.classList.add('exploded');
+                    setTimeout(() => {
+                        const gem = getRandomGem();
+                        const winAmount = betAmount * gem.multiplier;
+                        dirtImg.style.display = 'none';
+                        resultDiv.innerHTML = `<div class="bg-[#2a2734] rounded-xl p-4 text-center border border-yellow-500"><img src="${gem.image}" class="w-20 h-20 mx-auto mb-2"><div class="font-bold text-lg">${gem.name}</div><div class="text-yellow-400">${gem.multiplier}x</div></div>`;
+                        if (gem.multiplier > 0) {
+                            GameState.balance += winAmount; GameState.profit += (winAmount - betAmount);
+                            statusDiv.innerHTML = `<span class="text-green-400">Menemukan ${gem.name}! +${winAmount.toFixed(2)} WL</span>`;
+                            showToast(`${gem.name}! +${winAmount.toFixed(2)} WL`, 'success');
+                            addToHistory('DIRT', betAmount, gem.multiplier, winAmount - betAmount);
+                            addLiveBet('DIRT', currentUser, betAmount, winAmount, true);
+                        } else {
+                            statusDiv.innerHTML = `<span class="text-red-400">${gem.name}... Kalah ${betAmount} WL</span>`;
+                            showToast(`${gem.name} - Kalah ${betAmount} WL`, 'error');
+                            addToHistory('DIRT', betAmount, 0, -betAmount);
+                            addLiveBet('DIRT', currentUser, betAmount, betAmount, false);
+                        }
+                        updateBalance(); updateStats(); updateProfileStats();
+                        gameActive = false; GameState.isPlaying = false;
+                        setTimeout(() => { dirtImg.style.display = 'block'; dirtImg.classList.remove('exploded'); resultDiv.innerHTML = ''; }, 2000);
+                        currentGameAction = playDirt;
+                        document.getElementById('action-btn').innerHTML = '<span>PECAHKAN DIRT</span><span class="text-xs opacity-80">(1 WL)</span>';
+                    }, 400);
+                }, 800);
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-sm mx-auto"><div class="dirt-container"><div class="dirt-box"><img id="dirt-img" class="dirt-image" src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/819fd45c-a5b7-4952-9245-6bc3d916dbdb.webp"></div><div id="dirt-result" class="mt-4"></div><div id="dirt-status" class="mt-3 text-center text-xs text-gray-500">Klik tombol untuk memecah tanah</div></div><div class="mt-3 grid grid-cols-4 gap-1 text-center text-[9px] text-gray-500">${DIRT_GEMS.map(g => `<div><img src="${g.image}" class="w-12 h-12 mx-auto"><span>${g.multiplier}x</span><br><span>${g.chance}%</span></div>`).join('')}</div></div>`;
+            controls.innerHTML = '';
+            currentGameAction = playDirt;
+            document.getElementById('action-btn').innerHTML = '<span>PECAHKAN DIRT</span><span class="text-xs opacity-80">(1 WL)</span>';
+        }
+        
+        // ==================== TIC TAC TOE GAME ====================
+        function initTicTacToeGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let gameActive = false, betAmount = 0, playerMoves = [], botMoves = [], currentMove = 0;
+            const winPatterns = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            
+            function checkWinner(moves) { return winPatterns.some(p => p.every(pos => moves.includes(pos))); }
+            function checkDraw() { return [...playerMoves, ...botMoves].length === 9; }
+            function getRandomMove(available) { return available.length ? available[Math.floor(Math.random() * available.length)] : null; }
+            
+            function animateMove(pos, isPlayer) {
+                const cell = document.querySelector(`.ttt-cell[data-index="${pos}"]`);
+                if (isPlayer) { cell.innerHTML = 'X'; cell.classList.add('player-x'); }
+                else { cell.innerHTML = 'O'; cell.classList.add('bot-o'); }
+            }
+            
+            function endGame(result) {
+                gameActive = false; GameState.isPlaying = false;
+                if (result === 'win') {
+                    let winAmount = betAmount * 1.5;
+                    GameState.balance += winAmount; GameState.profit += (winAmount - betAmount);
+                    updateBalance(); updateStats(); updateProfileStats();
+                    addToHistory('TicTacToe', betAmount, 1.5, winAmount - betAmount);
+                    addLiveBet('TIC TAC TOE', currentUser, betAmount, winAmount, true);
+                    document.getElementById('ttt-status').innerHTML = '<span class="text-green-400">MENANG! +' + (winAmount - betAmount).toFixed(2) + ' WL</span>';
+                    showToast(`Menang! +${(winAmount - betAmount).toFixed(2)} WL`, 'success');
+                } else if (result === 'lose') {
+                    addToHistory('TicTacToe', betAmount, 0, -betAmount);
+                    addLiveBet('TIC TAC TOE', currentUser, betAmount, betAmount, false);
+                    document.getElementById('ttt-status').innerHTML = '<span class="text-red-400">KALAH! -' + betAmount + ' WL</span>';
+                    showToast(`Kalah! -${betAmount} WL`, 'error');
+                } else if (result === 'draw') {
+                    GameState.balance += betAmount;
+                    updateBalance(); updateStats(); updateProfileStats();
+                    addToHistory('TicTacToe', betAmount, 1, 0);
+                    document.getElementById('ttt-status').innerHTML = '<span class="text-yellow-400">DRAW! Uang dikembalikan</span>';
+                    showToast(`Draw! Uang ${betAmount} WL dikembalikan`, 'info');
+                }
+                currentGameAction = startGame;
+                document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+            }
+            
+            function playNextMove() {
+                if (!gameActive) return;
+                let available = [];
+                for (let i = 0; i < 9; i++) { if (!playerMoves.includes(i) && !botMoves.includes(i)) available.push(i); }
+                if (currentMove % 2 === 0) {
+                    let move = getRandomMove(available);
+                    if (move !== null) { playerMoves.push(move); animateMove(move, true); currentMove++;
+                        if (checkWinner(playerMoves)) endGame('win');
+                        else if (checkDraw()) endGame('draw');
+                        else setTimeout(() => playNextMove(), 800);
+                    }
+                } else {
+                    let move = getRandomMove(available);
+                    if (move !== null) { botMoves.push(move); animateMove(move, false); currentMove++;
+                        if (checkWinner(botMoves)) endGame('lose');
+                        else if (checkDraw()) endGame('draw');
+                        else setTimeout(() => playNextMove(), 800);
+                    }
+                }
+            }
+            
+            function resetBoard() {
+                document.querySelectorAll('.ttt-cell').forEach(cell => { cell.innerHTML = ''; cell.classList.remove('player-x', 'bot-o'); });
+                playerMoves = []; botMoves = []; currentMove = 0;
+            }
+            
+            function startGame() {
+                if (gameActive) return;
+                betAmount = validateBet(); if (!betAmount) return;
+                deductBet(betAmount);
+                gameActive = true; GameState.isPlaying = true;
+                resetBoard();
+                document.getElementById('ttt-status').innerHTML = '<span class="text-yellow-400">Mengocok posisi...</span>';
+                document.getElementById('action-btn').innerHTML = '<span>PLAYING...</span>';
+                document.getElementById('action-btn').className = 'w-full py-3 bg-gray-600 text-white font-bold rounded-xl text-base opacity-50';
+                currentGameAction = null;
+                setTimeout(() => playNextMove(), 500);
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-sm mx-auto"><div class="bg-[#1e1b2a] rounded-xl p-4 border border-yellow-500"><div class="ttt-board">${Array(9).fill().map((_, i) => `<div class="ttt-cell" data-index="${i}"></div>`).join('')}</div><div class="ttt-status bg-[#2a2734] rounded-xl p-3 text-center text-sm" id="ttt-status">Klik BET untuk mulai!</div></div></div>`;
+            controls.innerHTML = '';
+            currentGameAction = startGame;
+            document.getElementById('action-btn').innerHTML = '<span>BET</span><span class="text-xs opacity-80">(1 WL)</span>';
+            document.getElementById('action-btn').className = 'w-full py-3 btn-bet text-white font-bold rounded-xl text-base';
+        }
+        
+        // ==================== FISHING GAME ====================
+        function initFishingGame() {
+            const container = document.getElementById('game-container');
+            const controls = document.getElementById('game-controls');
+            let gameActive = false, betAmount = 0;
+            
+            function getRandomFish() {
+                let rand = Math.random() * 100;
+                let cumulative = 0;
+                for (let fish of FISH_DATA) { cumulative += fish.chance; if (rand <= cumulative) return fish; }
+                return FISH_DATA[0];
+            }
+            
+            function castFishing() {
+                if (gameActive) return;
+                betAmount = validateBet(); if (!betAmount) return;
+                deductBet(betAmount);
+                gameActive = true; GameState.isPlaying = true;
+                const rodImg = document.getElementById('fishing-rod-img');
+                const resultDiv = document.getElementById('fishing-result');
+                const statusDiv = document.getElementById('fishing-status');
+                rodImg.classList.add('casting');
+                statusDiv.innerHTML = 'Melempar kail...';
+                setTimeout(() => {
+                    rodImg.classList.remove('casting');
+                    setTimeout(() => {
+                        const fish = getRandomFish();
+                        const winAmount = betAmount * fish.multiplier;
+                        resultDiv.innerHTML = `<div class="bg-[#2a2734] rounded-xl p-4 text-center border border-yellow-500"><img src="${fish.image}" class="w-20 h-20 mx-auto mb-2"><div class="font-bold text-lg">${fish.name}</div><div class="text-yellow-400">${fish.multiplier}x</div></div>`;
+                        if (fish.multiplier > 0) {
+                            GameState.balance += winAmount; GameState.profit += (winAmount - betAmount);
+                            statusDiv.innerHTML = `<span class="text-green-400">Dapat ${fish.name}! +${winAmount.toFixed(2)} WL</span>`;
+                            showToast(`${fish.name}! +${winAmount.toFixed(2)} WL`, 'success');
+                            addToHistory('FISHING', betAmount, fish.multiplier, winAmount - betAmount);
+                            addLiveBet('FISHING', currentUser, betAmount, winAmount, true);
+                        } else {
+                            statusDiv.innerHTML = `<span class="text-red-400">${fish.name} lepas... Kalah ${betAmount} WL</span>`;
+                            showToast(`${fish.name} lepas - Kalah ${betAmount} WL`, 'error');
+                            addToHistory('FISHING', betAmount, 0, -betAmount);
+                            addLiveBet('FISHING', currentUser, betAmount, betAmount, false);
+                        }
+                        updateBalance(); updateStats(); updateProfileStats();
+                        gameActive = false; GameState.isPlaying = false;
+                        setTimeout(() => resultDiv.innerHTML = '', 2500);
+                        currentGameAction = castFishing;
+                        document.getElementById('action-btn').innerHTML = '<span>CAST FISHING</span><span class="text-xs opacity-80">(1 WL)</span>';
+                    }, 400);
+                }, 600);
+            }
+            
+            container.innerHTML = `<div class="w-full max-w-sm mx-auto"><div class="fishing-container"><div class="fishing-rod"><img id="fishing-rod-img" class="fishing-rod-image" src="https://i.supaimg.com/b10b275e-9e81-414c-86fb-daec7edd5863/e8247233-fa59-4da2-a2bd-7937369b82c4.webp"></div><div id="fishing-result" class="mt-4"></div><div id="fishing-status" class="mt-3 text-center text-xs text-gray-500">Klik CAST FISHING untuk memancing!</div></div><div class="grid grid-cols-3 gap-2 mt-3">${FISH_DATA.map(f => `<div class="bg-[#2a2734] rounded-xl p-2 text-center"><img src="${f.image}" class="w-12 h-12 mx-auto"><div class="text-yellow-400 text-xs">${f.multiplier}x</div><div class="text-gray-500 text-[9px]">${f.chance}%</div></div>`).join('')}</div></div>`;
+            controls.innerHTML = '';
+            currentGameAction = castFishing;
+            document.getElementById('action-btn').innerHTML = '<span>CAST FISHING</span><span class="text-xs opacity-80">(1 WL)</span>';
+        }
+        
+        // ==================== COMING SOON GAMES ====================
+        function initKenoGame() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = `<div class="text-center p-8"><i data-lucide="construction" class="w-16 h-16 text-yellow-400 mx-auto mb-4"></i><h3 class="text-xl font-bold mb-2">KENO</h3><p class="text-gray-400">Fitur coming soon</p></div>`;
+            lucide.createIcons();
+            currentGameAction = () => showToast('Keno coming soon!', 'info');
+        }
+        
+        function initLimboGame() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = `<div class="text-center p-8"><i data-lucide="construction" class="w-16 h-16 text-yellow-400 mx-auto mb-4"></i><h3 class="text-xl font-bold mb-2">LIMBO</h3><p class="text-gray-400">Fitur coming soon</p></div>`;
+            lucide.createIcons();
+            currentGameAction = () => showToast('Limbo coming soon!', 'info');
+        }
+        
+        // ==================== LOAD GAME ====================
+        function loadGame(game) {
+            GameState.currentGame = game;
+            showView('game');
+            switch(game) {
+                case 'towers': initTowersGame(); break;
+                case 'mines': initMinesGame(); break;
+                case 'dice': initDiceGame(); break;
+                case 'roulette': initRouletteGame(); break;
+                case 'keno': initKenoGame(); break;
+                case 'limbo': initLimboGame(); break;
+                case 'reme': initRemeGame(); break;
+                case 'dirt': initDirtGame(); break;
+                case 'tictactoe': initTicTacToeGame(); break;
+                case 'fishing': initFishingGame(); break;
+                default: initTowersGame();
+            }
+            lucide.createIcons();
+        }
+        
+        // ==================== INITIALIZATION ====================
+        function init() {
+            generateSeed();
+            loadUsers();
+            updateUI();
+            lucide.createIcons();
+            showView('lobby');
+            updateLiveBetsDisplay();
+            renderChatMessages();
+            updateOnlinePlayers();
+            
+            document.getElementById('nav-lobby').classList.add('active');
+            document.getElementById('action-btn').onclick = () => { if (currentGameAction) currentGameAction(); else showToast('Pilih game dulu!', 'error'); };
+            
+            setInterval(updateOnlinePlayers, 30000);
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
